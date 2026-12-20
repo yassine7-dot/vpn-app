@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Viper VPN — Powered by YASSINE BIYI (based on ics-openvpn skeleton, GPLv2) -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application
+        android:label="Viper VPN"
+        android:icon="@drawable/viper_icon"
+        android:roundIcon="@drawable/viper_icon"
+        android:usesCleartextTraffic="true"
+        tools:replace="android:label,android:icon,android:roundIcon"
+        tools:ignore="AllowBackup,GoogleAppIndexingWarning">
+
+        <activity
+            android:name="ma.biyi.vipervpn.MainActivity"
+            android:exported="true"
+            android:label="Viper VPN"
+            android:launchMode="singleTask"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode"
+            android:theme="@android:style/Theme.Material.NoActionBar">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:exported="true"
+            android:name="de.blinkt.openvpn.activities.NotImplemented"
+            tools:ignore="ExportedActivity" />
+
+        <activity-alias
+            android:exported="true"
+            android:name="de.blinkt.openvpn.activities.LogWindow"
+            android:targetActivity="ma.biyi.vipervpn.MainActivity" />
+
+        <activity-alias
+            android:exported="true"
+            android:name="de.blinkt.openvpn.activities.Req"
+            android:targetActivity="de.blinkt.openvpn.activities.NotImplemented" />
+    </application>
+</manifest>

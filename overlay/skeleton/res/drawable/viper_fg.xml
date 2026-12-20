@@ -1,0 +1,21 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Viper "V" + small shield (VPN touch) -->
+    <group android:scaleX="0.45" android:scaleY="0.45" android:translateX="9" android:translateY="6.75">
+        <path android:fillColor="#FFFFFFFF" android:strokeColor="#FFFFFFFF" android:strokeWidth="6" android:strokeLineJoin="round"
+            android:pathData="M54,40 L80,40 L100,104 L100,128 L90,128 Z"/>
+        <path android:fillColor="#FFD9D1F7" android:strokeColor="#FFD9D1F7" android:strokeWidth="6" android:strokeLineJoin="round"
+            android:pathData="M100,104 L120,40 L146,40 L110,128 L100,128 Z"/>
+        <path android:fillColor="#FFFFFFFF"
+            android:pathData="M100,136 L118,142 L118,154 Q118,168 100,176 Q82,168 82,154 L82,142 Z"/>
+        <path android:strokeWidth="4" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000"
+            android:pathData="M92,156 L98,162 L109,149">
+            <aapt:attr name="android:strokeColor">
+                <gradient android:type="linear" android:startX="90" android:startY="148" android:endX="110" android:endY="164">
+                    <item android:offset="0" android:color="#FFFF4D67"/>
+                    <item android:offset="1" android:color="#FF6D28F5"/>
+                </gradient>
+            </aapt:attr>
+        </path>
+    </group>
+</vector>

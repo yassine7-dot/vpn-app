@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Viper VPN</title>
+<style>
+:root{--bg:#0b0d17;--card:#151829;--card2:#1d2136;--line:#272c47;--txt:#eef0ff;--mut:#8a90b4;--acc:#ff3d5a;--acc2:#7b2ff7;--ok:#22c58b;--warn:#ffb020}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic",Tahoma,sans-serif;min-height:100%}
+body{padding:14px 16px 30px;max-width:560px;margin:auto;display:flex;flex-direction:column;min-height:100vh}
+header{display:flex;align-items:center;gap:10px}
+.logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;flex:none;box-shadow:0 6px 20px #ff3d5a44}
+.logo svg{width:24px;height:24px}
+h1{font-size:19px;margin:0;letter-spacing:.3px;direction:ltr}
+h1 b{color:var(--acc)}
+.langs{margin-inline-start:auto;display:flex;background:var(--card);border-radius:10px;padding:3px;border:1px solid var(--line)}
+.langs button{background:none;border:0;color:var(--mut);font-weight:700;font-size:12.5px;padding:6px 9px;border-radius:8px}
+.langs button.on{background:var(--card2);color:var(--txt)}
+
+.status{text-align:center;margin:26px 0 6px;font-size:15px;font-weight:700;color:var(--mut)}
+.status.ok{color:var(--ok)}.status.wait{color:var(--warn)}
+.sub{text-align:center;font-size:12.5px;color:var(--mut);min-height:18px;direction:ltr}
+
+.power-wrap{display:grid;place-items:center;margin:22px 0 18px}
+.power{position:relative;width:190px;height:190px;border-radius:50%;border:0;background:radial-gradient(circle at 50% 35%,#22263f,#121426);box-shadow:0 0 0 10px #151829,0 0 0 11px var(--line),0 20px 50px #0008;display:grid;place-items:center;color:var(--mut);transition:.3s}
+.power svg{width:72px;height:72px}
+.power .ring{position:absolute;inset:-11px;border-radius:50%;border:3px solid transparent}
+.power.wait .ring{border-top-color:var(--warn);border-right-color:var(--warn);animation:spin 1s linear infinite}
+.power.on{color:#fff;background:radial-gradient(circle at 50% 35%,#ff5d74,#7b2ff7);box-shadow:0 0 0 10px #151829,0 0 0 11px #7b2ff7,0 0 60px #7b2ff777}
+.power.wait{color:var(--warn)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.timer{text-align:center;font-size:26px;font-weight:800;letter-spacing:1px;direction:ltr;font-variant-numeric:tabular-nums;min-height:32px}
+
+.country{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 14px;margin:16px 0 12px;width:100%;color:var(--txt);font:inherit;text-align:start}
+.flag{font-size:28px;line-height:1;width:36px;text-align:center}
+.country .n{font-weight:700;font-size:15px}
+.country .m{font-size:12px;color:var(--mut);margin-top:3px}
+.country .chev{margin-inline-start:auto;color:var(--mut);font-size:20px}
+
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.st{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.st .l{font-size:12px;color:var(--mut);display:flex;align-items:center;gap:6px}
+.st .v{font-size:20px;font-weight:800;margin-top:6px;direction:ltr;text-align:start;font-variant-numeric:tabular-nums}
+.st .v small{font-size:12px;color:var(--mut);font-weight:600;margin-inline-start:4px}
+.st .t{font-size:11.5px;color:var(--mut);margin-top:3px;direction:ltr;text-align:start}
+.dn{color:var(--ok)}.up{color:#7aa7ff}
+.info{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mut);margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.info span b{color:var(--txt);font-weight:700;direction:ltr;display:inline-block}
+footer{margin-top:auto;padding-top:22px;text-align:center;font-size:11.5px;color:var(--mut);letter-spacing:.4px;direction:ltr}
+footer b{color:var(--txt)}
+
+.sheet-bg{position:fixed;inset:0;background:#000a;opacity:0;pointer-events:none;transition:.25s;z-index:5}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:80vh;background:var(--card);border-radius:22px 22px 0 0;border-top:1px solid var(--line);transform:translateY(100%);transition:.28s;z-index:6;display:flex;flex-direction:column;max-width:560px;margin:auto}
+.open .sheet-bg{opacity:1;pointer-events:auto}.open .sheet{transform:none}
+.sheet .hd{padding:14px 16px 10px;display:flex;align-items:center;gap:10px}
+.sheet .hd b{font-size:16px}
+.sheet .hd button{margin-inline-start:auto;background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:6px 11px;font-size:12.5px}
+.search{margin:0 16px 10px;background:var(--bg);border:1px solid var(--line);border-radius:12px;color:var(--txt);padding:11px 12px;font-size:14px;outline:none}
+.list{overflow:auto;padding:0 10px 18px}
+.row{display:flex;align-items:center;gap:12px;padding:11px 8px;border-radius:12px;width:100%;background:none;border:0;color:var(--txt);font:inherit;text-align:start}
+.row.sel{background:var(--card2)}
+.row .n{font-weight:600;font-size:14.5px}
+.row .m{font-size:11.5px;color:var(--mut);margin-top:2px}
+.bars{margin-inline-start:auto;display:flex;gap:2px;align-items:flex-end;height:14px}
+.bars i{width:4px;border-radius:2px;background:var(--line)}
+.bars i.f{background:var(--ok)}
+.empty{text-align:center;color:var(--mut);padding:30px 10px;font-size:13.5px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,30px);background:#000d;border:1px solid var(--line);color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;opacity:0;transition:.25s;z-index:9;max-width:90%;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l7 14 7-14"/></svg></div>
+  <h1>Viper <b>VPN</b></h1>
+  <div class="langs">
+    <button data-l="ar">ع</button><button data-l="fr">FR</button><button data-l="en">EN</button>
+  </div>
+</header>
+
+<div class="status" id="status"></div>
+<div class="sub" id="sub"></div>
+
+<div class="power-wrap">
+  <button class="power" id="power" aria-label="connect">
+    <span class="ring"></span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/></svg>
+  </button>
+</div>
+<div class="timer" id="timer">00:00:00</div>
+
+<button class="country" id="countryBtn">
+  <div class="flag" id="cFlag">🌐</div>
+  <div><div class="n" id="cName"></div><div class="m" id="cMeta"></div></div>
+  <div class="chev">‹</div>
+</button>
+
+<div class="stats">
+  <div class="st"><div class="l"><span class="dn">▼</span><span data-t="down"></span></div><div class="v" id="dRate">0<small>KB/s</small></div><div class="t" id="dTot">0 MB</div></div>
+  <div class="st"><div class="l"><span class="up">▲</span><span data-t="up"></span></div><div class="v" id="uRate">0<small>KB/s</small></div><div class="t" id="uTot">0 MB</div></div>
+</div>
+<div class="info">
+  <span><span data-t="used"></span>: <b id="total">0 MB</b></span>
+  <span><span data-t="server"></span>: <b id="srv">—</b></span>
+</div>
+
+<footer>Powered by <b>YASSINE BIYI</b></footer>
+
+<div id="sheetRoot">
+  <div class="sheet-bg" id="sheetBg"></div>
+  <div class="sheet">
+    <div class="hd"><b data-t="choose"></b><button id="refresh" data-t="refresh"></button></div>
+    <input class="search" id="search">
+    <div class="list" id="list"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const T={
+ ar:{off:"غير متصل",on:"متصل — اتصالك محمي",connecting:"جارٍ الاتصال…",disconnecting:"جارٍ قطع الاتصال…",tapc:"اضغط على الزر للاتصال",best:"أفضل خادم (تلقائي)",bestm:"اختيار تلقائي لأسرع خادم",servers:"خوادم",ping:"البينغ",down:"التنزيل",up:"الرفع",used:"الاستهلاك",server:"الخادم",choose:"اختر الدولة",refresh:"تحديث",search:"ابحث عن دولة…",loading:"جارٍ تحميل الخوادم…",noserv:"تعذّر تحميل الخوادم. تحقّق من الإنترنت ثم اضغط «تحديث».",denied:"يجب الموافقة على إذن VPN",trynext:"الخادم لا يستجيب، تجربة خادم آخر…",failed:"تعذّر الاتصال، جرّب دولة أخرى",wait:"انتظر حتى تُحمَّل الخوادم",exit:"اضغط مرة أخرى للخروج",auto:"تلقائي"},
+ fr:{off:"Déconnecté",on:"Connecté — connexion protégée",connecting:"Connexion…",disconnecting:"Déconnexion…",tapc:"Appuyez sur le bouton pour vous connecter",best:"Meilleur serveur (auto)",bestm:"Choix automatique du serveur le plus rapide",servers:"serveurs",ping:"Ping",down:"Téléchargement",up:"Envoi",used:"Consommation",server:"Serveur",choose:"Choisir le pays",refresh:"Actualiser",search:"Rechercher un pays…",loading:"Chargement des serveurs…",noserv:"Impossible de charger les serveurs. Vérifiez Internet puis « Actualiser ».",denied:"Vous devez accepter l'autorisation VPN",trynext:"Serveur sans réponse, essai d'un autre…",failed:"Connexion impossible, essayez un autre pays",wait:"Patientez, chargement des serveurs",exit:"Appuyez encore pour quitter",auto:"Auto"},
+ en:{off:"Disconnected",on:"Connected — you're protected",connecting:"Connecting…",disconnecting:"Disconnecting…",tapc:"Tap the button to connect",best:"Best server (auto)",bestm:"Automatically picks the fastest server",servers:"servers",ping:"Ping",down:"Download",up:"Upload",used:"Data used",server:"Server",choose:"Choose country",refresh:"Refresh",search:"Search a country…",loading:"Loading servers…",noserv:"Couldn't load servers. Check your internet, then tap “Refresh”.",denied:"You must allow the VPN permission",trynext:"Server not responding, trying another…",failed:"Couldn't connect, try another country",wait:"Please wait, loading servers",exit:"Press again to exit",auto:"Auto"}
+};
+const CN={ar:{JP:"اليابان",KR:"كوريا الجنوبية",US:"الولايات المتحدة",TH:"تايلاند",VN:"فيتنام",RU:"روسيا",GB:"المملكة المتحدة",DE:"ألمانيا",FR:"فرنسا",CA:"كندا",ID:"إندونيسيا",IN:"الهند",CN:"الصين",HK:"هونغ كونغ",TW:"تايوان",SG:"سنغافورة",NL:"هولندا",ES:"إسبانيا",IT:"إيطاليا",PL:"بولندا",UA:"أوكرانيا",BR:"البرازيل",AU:"أستراليا",PH:"الفلبين",MY:"ماليزيا",TR:"تركيا",SE:"السويد",CH:"سويسرا",RO:"رومانيا",MA:"المغرب",EG:"مصر",SA:"السعودية",AE:"الإمارات",KZ:"كازاخستان",MX:"المكسيك",AR:"الأرجنتين",IR:"إيران",BD:"بنغلاديش",PK:"باكستان",CZ:"التشيك",AT:"النمسا",FI:"فنلندا",NO:"النرويج",DK:"الدنمارك",IE:"أيرلندا",BE:"بلجيكا",PT:"البرتغال",GR:"اليونان",HU:"المجر",BG:"بلغاريا",VE:"فنزويلا",CO:"كولومبيا",CL:"تشيلي",ZA:"جنوب أفريقيا",NZ:"نيوزيلندا"}};
+let lang=localStorage.getItem('lang')||'ar';
+let servers=[],byCC={},sel=localStorage.getItem('cc')||'AUTO';
+let level='LEVEL_NOTCONNECTED',want=false,tried=[],curSrv=null,tryTimer=null,t0=0,tick=null;
+let lastBytes=null,base=null,backAt=0;
+const $=id=>document.getElementById(id);
+const t=k=>T[lang][k];
+
+function flag(cc){if(!cc||cc.length!==2)return'🌐';return String.fromCodePoint(...[...cc.toUpperCase()].map(c=>127397+c.charCodeAt(0)))}
+function cname(cc,en){return (CN[lang]&&CN[lang][cc])||en||cc}
+function fmtB(b){if(b<1024)return b+' B';if(b<1048576)return (b/1024).toFixed(0)+' KB';if(b<1073741824)return (b/1048576).toFixed(1)+' MB';return (b/1073741824).toFixed(2)+' GB'}
+function rate(bps){if(bps<1048576)return [(bps/1024).toFixed(bps<10240?1:0),'KB/s'];return [(bps/1048576).toFixed(1),'MB/s']}
+function toast(m){const e=$('toast');e.textContent=m;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2600)}
+
+function applyLang(){
+  document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+  document.querySelectorAll('.langs button').forEach(b=>b.classList.toggle('on',b.dataset.l===lang));
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+  $('search').placeholder=t('search');
+  document.querySelector('.country .chev').textContent=lang==='ar'?'‹':'›';
+  renderCountry();renderState();renderList();
+}
+document.querySelectorAll('.langs button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;localStorage.setItem('lang',lang);applyLang()});
+
+function onServers(arr){
+  servers=arr.filter(s=>s.speed>0).sort((a,b)=>b.score-a.score);
+  byCC={};servers.forEach(s=>{(byCC[s.cc]=byCC[s.cc]||[]).push(s)});
+  if(sel!=='AUTO'&&!byCC[sel])sel='AUTO';
+  renderCountry();renderList();
+}
+function onServersError(){servers=[];byCC={};renderList(true);toast(t('noserv'))}
+
+function pool(){
+  let p=sel==='AUTO'?servers.slice(0,40):(byCC[sel]||[]).slice();
+  return p.sort((a,b)=>(b.speed/1e6-(b.ping||200)/4)-(a.speed/1e6-(a.ping||200)/4));
+}
+function renderCountry(){
+  if(sel==='AUTO'){$('cFlag').textContent='⚡';$('cName').textContent=t('best');
+    $('cMeta').textContent=servers.length?servers.length+' '+t('servers'):t('loading');return}
+  const l=byCC[sel]||[];$('cFlag').textContent=flag(sel);$('cName').textContent=cname(sel,l[0]&&l[0].country);
+  const best=l.reduce((m,s)=>s.ping&&s.ping<m?s.ping:m,9999);
+  $('cMeta').textContent=l.length+' '+t('servers')+(best<9999?' · '+t('ping')+' '+best+' ms':'');
+}
+function bars(speed){const n=speed>50e6?4:speed>20e6?3:speed>5e6?2:1;return '<div class="bars">'+[6,9,12,14].map((h,i)=>`<i style="height:${h}px" class="${i<n?'f':''}"></i>`).join('')+'</div>'}
+function renderList(err){
+  const L=$('list');
+  if(!servers.length){L.innerHTML='<div class="empty">'+(err?t('noserv'):t('loading'))+'</div>';return}
+  const q=$('search').value.trim().toLowerCase();
+  let h='';
+  if(!q)h+=`<button class="row ${sel==='AUTO'?'sel':''}" data-cc="AUTO"><div class="flag">⚡</div><div><div class="n">${t('best')}</div><div class="m">${t('bestm')}</div></div></button>`;
+  Object.keys(byCC).map(cc=>{const l=byCC[cc];return{cc,l,name:cname(cc,l[0].country),sp:Math.max(...l.map(s=>s.speed))}})
+   .filter(c=>!q||c.name.toLowerCase().includes(q)||c.l[0].country.toLowerCase().includes(q)||c.cc.toLowerCase()===q)
+   .sort((a,b)=>b.l.length-a.l.length)
+   .forEach(c=>{const ping=Math.min(...c.l.map(s=>s.ping||999));
+     h+=`<button class="row ${sel===c.cc?'sel':''}" data-cc="${c.cc}"><div class="flag">${flag(c.cc)}</div><div><div class="n">${c.name}</div><div class="m">${c.l.length} ${t('servers')}${ping<999?' · '+ping+' ms':''}</div></div>${bars(c.sp)}</button>`});
+  L.innerHTML=h;
+  L.querySelectorAll('.row').forEach(r=>r.onclick=()=>{
+    const changed=sel!==r.dataset.cc;sel=r.dataset.cc;localStorage.setItem('cc',sel);closeSheet();renderCountry();
+    if(changed&&(level==='LEVEL_CONNECTED'||want)){Viper.disconnect();setTimeout(startConnect,1200)}
+  });
+}
+$('search').oninput=()=>renderList();
+function openSheet(){$('sheetRoot').classList.add('open');renderList()}
+function closeSheet(){$('sheetRoot').classList.remove('open');$('search').value=''}
+$('countryBtn').onclick=openSheet;$('sheetBg').onclick=closeSheet;
+$('refresh').onclick=()=>{servers=[];renderList();Viper.loadServers()};
+
+function startConnect(){
+  if(!servers.length){toast(t('wait'));Viper.loadServers();return}
+  want=true;tried=[];nextServer();
+}
+function nextServer(){
+  const p=pool().filter(s=>!tried.includes(s.id));
+  if(!p.length||tried.length>=6){want=false;clearTimeout(tryTimer);Viper.disconnect();toast(t('failed'));renderState();return}
+  curSrv=p[0];tried.push(curSrv.id);
+  $('srv').textContent=flag(curSrv.cc)+' '+curSrv.ip;
+  level='LEVEL_START';renderState();
+  Viper.connect(curSrv.id);
+  clearTimeout(tryTimer);
+  tryTimer=setTimeout(()=>{if(want&&level!=='LEVEL_CONNECTED'){toast(t('trynext'));Viper.disconnect();setTimeout(nextServer,1500)}},22000);
+}
+$('power').onclick=()=>{
+  if(level==='LEVEL_CONNECTED'||want){want=false;clearTimeout(tryTimer);Viper.disconnect();$('status').textContent=t('disconnecting')}
+  else startConnect();
+};
+
+function onState(lv,state){
+  level=lv;
+  if(lv==='LEVEL_CONNECTED'){clearTimeout(tryTimer);want=false;if(!t0){t0=Date.now();base=lastBytes}}
+  if(lv==='LEVEL_AUTH_FAILED'&&want){Viper.disconnect();setTimeout(nextServer,1200)}
+  if(lv==='LEVEL_NOTCONNECTED'&&!want){t0=0;base=null}
+  $('sub').textContent=state&&lv!=='LEVEL_CONNECTED'&&lv!=='LEVEL_NOTCONNECTED'?state:'';
+  renderState();
+}
+function renderState(){
+  const on=level==='LEVEL_CONNECTED',busy=!on&&(want||['LEVEL_START','LEVEL_CONNECTING_SERVER_REPLIED','LEVEL_CONNECTING_NO_SERVER_REPLY_YET','LEVEL_WAITING_FOR_USER_INPUT','LEVEL_VPNPAUSED','LEVEL_NONETWORK'].includes(level));
+  $('power').className='power'+(on?' on':busy?' wait':'');
+  const s=$('status');s.className='status'+(on?' ok':busy?' wait':'');
+  s.textContent=on?t('on'):busy?t('connecting'):t('off');
+  if(!on&&!busy){$('sub').textContent=t('tapc');$('dRate').innerHTML='0<small>KB/s</small>';$('uRate').innerHTML='0<small>KB/s</small>'}
+}
+function onBytes(inB,outB,dIn,dOut){
+  lastBytes=[inB,outB];if(level==='LEVEL_CONNECTED'&&!base)base=[0,0];
+  const now=Date.now(),dt=onBytes._t?Math.max(.5,(now-onBytes._t)/1000):2;onBytes._t=now;
+  const [a,b]=rate(dIn/dt),[c,d]=rate(dOut/dt);
+  $('dRate').innerHTML=a+'<small>'+b+'</small>';$('uRate').innerHTML=c+'<small>'+d+'</small>';
+  $('dTot').textContent=fmtB(inB);$('uTot').textContent=fmtB(outB);$('total').textContent=fmtB(inB+outB);
+}
+function onError(e){want=false;clearTimeout(tryTimer);level='LEVEL_NOTCONNECTED';renderState();toast(e==='vpn_denied'?t('denied'):e==='no_server'?t('wait'):String(e))}
+function onBack(){if($('sheetRoot').classList.contains('open')){closeSheet();return}
+  if(Date.now()-backAt<2000){Viper.exit();return}backAt=Date.now();toast(t('exit'))}
+
+setInterval(()=>{if(level==='LEVEL_CONNECTED'&&t0){const s=Math.floor((Date.now()-t0)/1000);
+  $('timer').textContent=[s/3600|0,(s/60|0)%60,s%60].map(x=>String(x).padStart(2,'0')).join(':')}
+  else if(!want)$('timer').textContent='00:00:00'},1000);
+
+applyLang();
+try{level=Viper.level();renderState()}catch(e){}
+Viper.loadServers();
+</script>
+</body>
+</html>

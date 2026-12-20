@@ -1,0 +1,94 @@
+name: Build Viper VPN APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  ICS_COMMIT: 406ca60e28a6a927064539c32f97a0b6839f8d3f
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Signing key
+        run: |
+          if [ ! -f signing/keystore.b64 ]; then
+            mkdir -p signing
+            keytool -genkeypair -keystore signing/viper.jks -storepass vipervpn2026 -keypass vipervpn2026 -alias viper -keyalg RSA -keysize 2048 -validity 20000 -dname "CN=YASSINE BIYI, O=ViperVPN, C=MA" -noprompt
+            base64 -w0 signing/viper.jks > signing/keystore.b64
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add signing/keystore.b64
+            git commit -m "Add signing key [skip ci]"
+            git push
+          else
+            base64 -d signing/keystore.b64 > signing/viper.jks
+          fi
+
+      - name: Get OpenVPN engine (ics-openvpn)
+        uses: actions/checkout@v4
+        with:
+          repository: schwabe/ics-openvpn
+          ref: ${{ env.ICS_COMMIT }}
+          path: ics
+          submodules: recursive
+
+      - name: Apply Viper VPN
+        run: |
+          rm -f ics/main/src/skeleton/AndroidManifest.xml
+          cp -r overlay/skeleton/. ics/main/src/skeleton/
+          G=ics/main/build.gradle.kts
+          sed -i "s/versionCode = [0-9]*/applicationId = \"ma.biyi.vipervpn\"\n        versionCode = ${GITHUB_RUN_NUMBER}/" $G
+          sed -i "s/versionName = \"[^\"]*\"/versionName = \"1.0.${GITHUB_RUN_NUMBER}\"/" $G
+          sed -i '/versionNameSuffix/d' $G
+          grep -n "applicationId\|versionCode\|versionName" $G
+          mkdir -p ~/.gradle
+          K=$PWD/signing/viper.jks
+          cat > ~/.gradle/gradle.properties <<P
+          org.gradle.jvmargs=-Xmx3g
+          keystoreFile=$K
+          keystorePassword=vipervpn2026
+          keystoreAlias=viper
+          keystoreAliasPassword=vipervpn2026
+          keystoreO2File=$K
+          keystoreO2Password=vipervpn2026
+          keystoreO2Alias=viper
+          keystoreO2AliasPassword=vipervpn2026
+          P
+          sed -i 's/^ *//' ~/.gradle/gradle.properties
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: android-actions/setup-android@v3
+      - name: Install swig
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq swig
+
+      - name: Build APK
+        working-directory: ics
+        run: ./gradlew :main:assembleSkeletonOvpn2Release --no-daemon --stacktrace
+
+      - name: Collect APK
+        run: |
+          find ics/main/build/outputs/apk -name "*.apk"
+          APK=$(find ics/main/build/outputs/apk -name "*universal*.apk" | head -1)
+          [ -z "$APK" ] && APK=$(find ics/main/build/outputs/apk -name "*.apk" | head -1)
+          cp "$APK" ViperVPN.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ViperVPN
+          path: ViperVPN.apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Viper VPN v1.0.${{ github.run_number }}
+          files: ViperVPN.apk
+          make_latest: true
